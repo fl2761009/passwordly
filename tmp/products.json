@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "name": "Laptop Pro",
+    "price": 1299,
+    "category": "electronics",
+    "description": "High-performance laptop",
+    "image": "/img/laptop.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Wireless Mouse",
+    "price": 49,
+    "category": "electronics",
+    "description": "Ergonomic wireless mouse",
+    "image": "/img/mouse.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Coffee Maker",
+    "price": 89,
+    "category": "home",
+    "description": "Automatic coffee maker",
+    "image": "/img/coffee.jpg"
+  },
+  {
+    "id": 4,
+    "name": "Desk Lamp",
+    "price": 35,
+    "category": "home",
+    "description": "LED desk lamp",
+    "image": "/img/lamp.jpg"
+  },
+  {
+    "id": 5,
+    "name": "Running Shoes",
+    "price": 120,
+    "category": "sports",
+    "description": "Lightweight running shoes",
+    "image": "/img/shoes.jpg"
+  }
+]

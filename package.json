@@ -1,0 +1,26 @@
+{
+	"name": "mytests-monorepo",
+	"private": true,
+	"workspaces": [
+		"api-auth",
+		"api-gateway",
+		"api-geo",
+		"api-main",
+		"frontend-ssr",
+		"e2e-tests"
+	],
+	"scripts": {
+		"dev": "node scripts/start-all.js",
+		"test:unit": "turbo run test",
+		"test:e2e": "yarn workspace @org/e2e-tests test:e2e",
+		"test": "yarn test:unit",
+		"lint": "biome check .",
+		"lint:fix": "biome check --apply .",
+		"format": "biome format --write ."
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^1.9.0",
+		"turbo": "^2.4.0"
+	},
+	"packageManager": "yarn@4.5.0"
+}

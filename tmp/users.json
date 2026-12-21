@@ -1,0 +1,18 @@
+[
+  {
+    "username": "admin",
+    "displayName": "Мочератор",
+    "role": "admin",
+    "algo": "scrypt",
+    "salt": "f8a03bdc43921a4b4c5b833d76459d60",
+    "hash": "be3b3564bb227d55f3c3d7f45ab6456158c22829d55eecef694d6b3b33b94141c53074b90d77659941d2a3e2f554335f8cd77a59d346180bc307870179a832e7"
+  },
+  {
+    "username": "alice",
+    "displayName": "Элис",
+    "role": "user",
+    "algo": "scrypt",
+    "salt": "78a015636baadc4ccebdecf6702d8ffd",
+    "hash": "154fe255daaa0485dc6ea55b3ef60f12bd2eb7eb631824666ff4c2ac6b7665537fa3b885173c4ec19a72a38e90b1cf3d616e0769c4f03c969925fbce8e6c356b"
+  }
+]

@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Build output
+.turbo/
+*/.turbo/
+.next
+.yarn
+
+# Test reports
+playwright-report/
+test-results/
+*/playwright-report/
+*/test-results/
+
+# Snapshots
+*.spec.js.snap
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Yarn
+yarn.lock
+*/yarn.lock
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# Temporary data files (for GitHub raw export)
+# tmp/
