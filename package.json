@@ -16,11 +16,16 @@
 		"test": "yarn test:unit",
 		"lint": "biome check .",
 		"lint:fix": "biome check --apply .",
-		"format": "biome format --write ."
+		"format": "biome format --write .",
+		"gen:user": "node --env-file=scripts/.env scripts/generate-user.mjs"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^1.9.0",
+		"dotenv": "^18.0.10",
 		"turbo": "^2.4.0"
 	},
-	"packageManager": "yarn@4.5.0"
+	"packageManager": "yarn@4.5.0",
+	"dependencies": {
+		"@noble/hashes": "^2.5.1"
+	}
 }

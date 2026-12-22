@@ -1,18 +1,19 @@
 {
-  "name": "@org/api-auth",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "node index.js",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^18.0.10",
-    "express": "^4.21.0",
-    "jsonwebtoken": "^9.0.3"
-  },
-  "devDependencies": {
-    "vitest": "^3.0.0"
-  }
+	"name": "@org/api-auth",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "node --env-file=.env index.js",
+		"dev": "node --watch --env-file=.env index.js",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"cors": "^2.8.5",
+		"dotenv": "^18.0.10",
+		"express": "^4.21.0",
+		"jsonwebtoken": "^9.0.3"
+	},
+	"devDependencies": {
+		"vitest": "^3.0.0"
+	}
 }

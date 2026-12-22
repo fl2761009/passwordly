@@ -151,11 +151,12 @@ function buildUserRecord({ username, displayName, password, role }) {
 	};
 }
 
-function publicView(u) {
+export function publicView(u) {
 	return {
 		username: u.username,
 		displayName: u.displayName,
 		role: u.role || "user",
+		banned: !!u.banned,
 	};
 }
 
@@ -211,4 +212,108 @@ export async function addUser(input) {
 	}
 
 	throw new Error("Failed to add user after retry");
+}
+
+/**
+ * Удаляет пользователя по username (case-insensitive).
+ */
+export async function removeUser(username) {
+	const lc = String(username || "").toLowerCase();
+	if (!lc) throw Object.assign(new Error("username required"), { status: 400 });
+
+	if (usersBackend === "local") {
+		return withLock(async () => {
+			const users = await readLocal();
+			const idx = users.findIndex((u) => u.username.toLowerCase() === lc);
+			if (idx === -1) {
+				throw Object.assign(new Error("User not found"), { status: 404 });
+			}
+			const [removed] = users.splice(idx, 1);
+			await writeLocalAtomic(users);
+			return publicView(removed);
+		});
+	}
+
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const { users, sha } = await readFromContents();
+		const idx = users.findIndex((u) => u.username.toLowerCase() === lc);
+		if (idx === -1) {
+			throw Object.assign(new Error("User not found"), { status: 404 });
+		}
+		const [removed] = users.splice(idx, 1);
+		try {
+			await writeToContents(
+				users,
+				sha,
+				`chore(users): remove ${removed.username}`,
+			);
+			return publicView(removed);
+		} catch (err) {
+			if (err.status === 409 && attempt === 0) continue;
+			throw err;
+		}
+	}
+
+	throw new Error("Failed to remove user after retry");
+}
+
+/**
+ * Обновляет role и/или banned. Патч применяется атомарно.
+ */
+export async function updateUser(username, patch) {
+	const lc = String(username || "").toLowerCase();
+	if (!lc) throw Object.assign(new Error("username required"), { status: 400 });
+
+	const allowed = {};
+	if (patch.role !== undefined) {
+		if (!["user", "admin"].includes(patch.role)) {
+			throw Object.assign(new Error("role must be 'user' or 'admin'"), {
+				status: 400,
+			});
+		}
+		allowed.role = patch.role;
+	}
+	if (patch.banned !== undefined) {
+		if (typeof patch.banned !== "boolean") {
+			throw Object.assign(new Error("banned must be boolean"), { status: 400 });
+		}
+		allowed.banned = patch.banned;
+	}
+	if (Object.keys(allowed).length === 0) {
+		throw Object.assign(
+			new Error("Nothing to update — pass role and/or banned"),
+			{ status: 400 },
+		);
+	}
+
+	if (usersBackend === "local") {
+		return withLock(async () => {
+			const users = await readLocal();
+			const u = users.find((x) => x.username.toLowerCase() === lc);
+			if (!u) throw Object.assign(new Error("User not found"), { status: 404 });
+			Object.assign(u, allowed);
+			await writeLocalAtomic(users);
+			return publicView(u);
+		});
+	}
+
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const { users, sha } = await readFromContents();
+		const u = users.find((x) => x.username.toLowerCase() === lc);
+		if (!u) throw Object.assign(new Error("User not found"), { status: 404 });
+		Object.assign(u, allowed);
+		try {
+			await writeToContents(
+				users,
+				sha,
+				`chore(users): update ${u.username} (${Object.keys(allowed).join(",")})`,
+			);
+			return publicView(u);
+		} catch (err) {
+			if (err.status === 409 && attempt === 0) continue;
+			throw err;
+		}
+	}
+
+	throw new Error("Failed to update user after retry");
 }

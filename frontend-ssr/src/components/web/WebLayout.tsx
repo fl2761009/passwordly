@@ -1,16 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AuthProvider } from "@/components/shared/AuthProvider";
-import { Header } from "../shared/Header";
+import { Header } from "@/components/shared/Header";
 
 export function WebLayout({ children }: { children: ReactNode }) {
 	return (
-		<AuthProvider>
+		<div className="min-h-dvh flex flex-col">
 			<Header />
-			<div className="web-layout">
-				<main className="web-main">{children}</main>
-			</div>
-		</AuthProvider>
+			<main
+				id="main"
+				className="flex-1 px-6 py-6 max-w-screen-xl mx-auto w-full"
+			>
+				{children}
+			</main>
+		</div>
 	);
 }

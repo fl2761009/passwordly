@@ -33,8 +33,8 @@ export function verifyPassword(password, user) {
 	}
 
 	// Legacy: SHA-256("app-salt-v1:${username}:${password}")
+	// В оригинальном фронте было trim на username и password — повторяем
 	if (typeof user.hash === "string" && user.hash.length === 64 && !user.salt) {
-		// В оригинальном фронте было trim на username и password — повторяем
 		const legacy = createHash("sha256")
 			.update(
 				`${LEGACY_SALT}:${String(user.username).trim()}:${String(password).trim()}`,
@@ -48,11 +48,18 @@ export function verifyPassword(password, user) {
 	return false;
 }
 
-export function isLegacyUser(user) {
-	return (
-		!user?.algo &&
-		!user?.salt &&
-		typeof user?.hash === "string" &&
-		user.hash.length === 64
-	);
+/**
+ * Генератор временного пароля для accept-flow.
+ * Без похожих символов (0/O, 1/l/I) — чтобы не путать при ручном вводе.
+ * Используется в server-режиме (POST /api/admin/join-requests/:nickname/accept),
+ * если админ не передал свой пароль.
+ */
+export function generatePassword(length = 12) {
+	const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+	const bytes = randomBytes(length);
+	let out = "";
+	for (let i = 0; i < length; i++) {
+		out += alphabet[bytes[i] % alphabet.length];
+	}
+	return out;
 }

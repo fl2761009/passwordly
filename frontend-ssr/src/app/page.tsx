@@ -1,56 +1,93 @@
-'use client';
+"use client";
 
-import { useProducts } from '@/hooks/useProducts';
+import { useProducts } from "@/hooks/useProducts";
 
 export default function HomePage() {
-  const { products, isLoading, error } = useProducts();
+	const { products, isLoading, error } = useProducts();
 
-  if (isLoading) {
-    return (
-      <div className="loading-state">
-        <p>Загрузка товаров...</p>
-      </div>
-    );
-  }
+	if (isLoading) {
+		return (
+			<div
+				role="status"
+				aria-live="polite"
+				className="py-16 text-center text-neutral-500"
+			>
+				Загрузка товаров…
+			</div>
+		);
+	}
 
-  if (error) {
-    return (
-      <div className="error-state">
-        <p>Ошибка: {error}</p>
-      </div>
-    );
-  }
+	if (error) {
+		return (
+			<div role="alert" className="py-16 text-center text-red-600">
+				Ошибка: {error}
+			</div>
+		);
+	}
 
-  if (products.length === 0) {
-    return (
-      <div className="empty-state" data-testid="empty-state">
-        <p>Товары не найдены.</p>
-      </div>
-    );
-  }
+	if (products.length === 0) {
+		return (
+			<div
+				data-testid="empty-state"
+				className="py-16 text-center text-neutral-500"
+			>
+				Товары не найдены.
+			</div>
+		);
+	}
 
-  return (
-    <div>
-      <h2 data-testid="products-heading" style={{ marginBottom: '1rem' }}>
-        Все товары ({products.length})
-      </h2>
-      <div className="grid" data-testid="product-grid">
-        {products.map(product => (
-          <div key={product.id} data-testid="product-card" className="card">
-            <div className="card-img">📦</div>
-            <div className="card-body">
-              <h3 data-testid="product-name">{product.name}</h3>
-              <span data-testid="product-category" className="category">
-                {product.category}
-              </span>
-              <p className="desc">{product.description}</p>
-              <div data-testid="product-price" className="price">
-                ${product.price}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+	return (
+		<section aria-labelledby="products-heading">
+			<h2
+				id="products-heading"
+				data-testid="products-heading"
+				className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 px-1"
+			>
+				Все товары ({products.length})
+			</h2>
+			<ul
+				data-testid="product-grid"
+				className="grid gap-3 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+			>
+				{products.map((product) => (
+					<li key={product.id}>
+						<article
+							data-testid="product-card"
+							className="card flex flex-col h-full"
+						>
+							<div
+								className="aspect-square grid place-items-center text-5xl bg-neutral-100"
+								aria-hidden="true"
+							>
+								📦
+							</div>
+							<div className="p-3 flex flex-col gap-1.5 flex-1">
+								<h3
+									data-testid="product-name"
+									className="font-medium leading-tight line-clamp-2"
+								>
+									{product.name}
+								</h3>
+								<span
+									data-testid="product-category"
+									className="self-start text-xs px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600"
+								>
+									{product.category}
+								</span>
+								<p className="text-sm text-neutral-600 line-clamp-2">
+									{product.description}
+								</p>
+								<div
+									data-testid="product-price"
+									className="mt-auto pt-2 text-lg font-semibold text-right"
+								>
+									${product.price}
+								</div>
+							</div>
+						</article>
+					</li>
+				))}
+			</ul>
+		</section>
+	);
 }
