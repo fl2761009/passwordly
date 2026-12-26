@@ -7,12 +7,15 @@
 		"api-geo",
 		"api-main",
 		"frontend-ssr",
-		"e2e-tests"
+		"e2e-tests",
+		"packages/feature-auth-hybrid",
+		"packages/contracts"
 	],
 	"scripts": {
 		"dev": "node scripts/start-all.js",
 		"test:unit": "turbo run test",
 		"test:e2e": "yarn workspace @org/e2e-tests test:e2e",
+		"test:e2e:repor ": "yarn workspace @org/e2e-tests exec playwright show-report",
 		"test": "yarn test:unit",
 		"lint": "biome check .",
 		"lint:fix": "biome check --apply .",

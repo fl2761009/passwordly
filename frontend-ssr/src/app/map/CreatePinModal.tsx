@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
+import { Dialog } from "@/components/shared/Dialog";
 
 interface CreatePinModalProps {
 	userLocation: [number, number] | null;
@@ -19,7 +20,8 @@ export function CreatePinModal({
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 
-	async function handleSubmit() {
+	async function handleSubmit(e: FormEvent) {
+		e.preventDefault();
 		const trimmed = statusText.trim();
 		if (!trimmed) {
 			setError("Введите статус");
@@ -29,7 +31,6 @@ export function CreatePinModal({
 			setError(`Максимум 140 символов (сейчас: ${trimmed.length})`);
 			return;
 		}
-
 		setLoading(true);
 		setError(null);
 		try {
@@ -42,58 +43,55 @@ export function CreatePinModal({
 	}
 
 	return (
-		<div className="modal-overlay" onClick={onClose}>
-			<div className="modal-content" onClick={(e) => e.stopPropagation()}>
-				<button className="modal-close" onClick={onClose} aria-label="Закрыть">
-					×
-				</button>
-				<h2>Отметиться сегодня</h2>
+		<Dialog open onClose={onClose} title="Отметиться сегодня">
+			<form onSubmit={handleSubmit} className="grid gap-4">
 				{userLocation && (
-					<div
-						style={{
-							fontSize: "0.8rem",
-							color: "#888",
-							marginBottom: "0.5rem",
-						}}
-					>
+					<p className="text-xs text-neutral-500">
 						📍 {userLocation[0].toFixed(4)}, {userLocation[1].toFixed(4)}
 						{hasSelectedPoint && (
-							<span style={{ marginLeft: "0.5rem" }}>(выбрано на карте)</span>
+							<span className="ml-2">(выбрано на карте)</span>
 						)}
-					</div>
+					</p>
 				)}
-				<div className="form-group">
-					<label htmlFor="geo-status">Статус (до 140 символов)</label>
+
+				<div>
+					<label htmlFor="geo-status" className="label">
+						Статус (до 140 символов)
+					</label>
 					<input
 						id="geo-status"
 						type="text"
+						className="input"
 						value={statusText}
 						onChange={(e) => setStatusText(e.target.value)}
 						placeholder="Что вы делаете сегодня?"
 						maxLength={140}
-						// eslint-disable-next-line jsx-a11y/no-autofocus
 						autoFocus
 					/>
-					<div
-						style={{
-							fontSize: "0.75rem",
-							color: "#999",
-							textAlign: "right",
-							marginTop: "2px",
-						}}
-					>
+					<div className="text-xs text-neutral-500 text-right mt-1">
 						{statusText.length}/140
 					</div>
 				</div>
-				{error && <div className="error-message">{error}</div>}
-				<button
-					className="btn-primary"
-					onClick={handleSubmit}
-					disabled={loading || !statusText.trim()}
-				>
-					{loading ? "Отправка..." : "Опубликовать"}
-				</button>
-			</div>
-		</div>
+
+				{error && (
+					<p role="alert" className="text-sm text-red-600">
+						{error}
+					</p>
+				)}
+
+				<div className="flex justify-end gap-2">
+					<button type="button" onClick={onClose} className="btn-secondary">
+						Отмена
+					</button>
+					<button
+						type="submit"
+						className="btn-primary"
+						disabled={loading || !statusText.trim()}
+					>
+						{loading ? "Отправка…" : "Опубликовать"}
+					</button>
+				</div>
+			</form>
+		</Dialog>
 	);
 }

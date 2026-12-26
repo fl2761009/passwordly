@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useSwipe } from "@/hooks/useSwipe";
 
 interface DialogProps {
@@ -41,14 +42,24 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
 		};
 	}, [open]);
 
-	// Escape + focus-trap
-	const onKeyDown = useCallback(
-		(e: React.KeyboardEvent<HTMLDivElement>) => {
+	// Escape — слушаем на window, а не на dialog.
+	// Иначе, если фокус каким-то образом ушёл из диалога (клик по backdrop,
+	// screen reader), Escape перестанет работать.
+	useEffect(() => {
+		if (!open) return;
+		const onKey = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
 				e.stopPropagation();
 				onClose();
-				return;
 			}
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [open, onClose]);
+
+	// Focus-trap по Tab
+	const onKeyDown = useCallback(
+		(e: React.KeyboardEvent<HTMLDivElement>) => {
 			if (e.key !== "Tab") return;
 
 			const focusables =
@@ -66,15 +77,16 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
 				first.focus();
 			}
 		},
-		[onClose],
+		[],
 	);
 
 	// Свайп вниз по шапке закрывает sheet на мобильном
 	const swipe = useSwipe({ onSwipeDown: onClose });
 
-	if (!open) return null;
+	// SSR: document ещё недоступен (output: 'export' тоже рендерит на сервере)
+	if (!open || typeof document === "undefined") return null;
 
-	return (
+	return createPortal(
 		<div
 			className="fixed inset-0 z-modal bg-black/40 flex items-end sm:items-center justify-center"
 			onClick={onClose}
@@ -115,6 +127,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
 				</div>
 				<div className="p-4 overflow-auto">{children}</div>
 			</div>
-		</div>
+		</div>,
+		document.body,
 	);
 }

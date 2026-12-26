@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getIdentity } from "@/lib/container";
 import type { AuthUser } from "@/lib/ports/identity";
 import { useAuthContext } from "./AuthProvider";
@@ -12,8 +12,11 @@ const GH_EDIT_URL = `https://github.com/${GH_REPO}/edit/${GH_BRANCH}/${GH_USERS_
 
 export function AdminPanel() {
 	const { isAdmin, currentUser } = useAuthContext();
-	const identity = getIdentity();
-	const canWrite = typeof identity.createUser === "function";
+	const identity = useMemo(() => getIdentity(), []);
+	const canWrite = useMemo(
+		() => typeof identity.createUser === "function",
+		[identity],
+	);
 
 	const [users, setUsers] = useState<AuthUser[] | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -100,6 +103,10 @@ export function AdminPanel() {
 				<p role="alert" className="text-sm text-red-600">
 					{error}
 				</p>
+			)}
+
+			{loading && users === null && !error && (
+				<p className="text-sm text-neutral-500">Загружаем список…</p>
 			)}
 
 			{users && users.length === 0 && (

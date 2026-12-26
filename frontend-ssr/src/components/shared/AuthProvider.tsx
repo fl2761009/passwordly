@@ -27,13 +27,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isLoading, setIsLoading] = useState(true);
 
 	const identity = useMemo(() => getIdentity(), []);
-
+	useEffect(() => {
+		const cancelled = false;
+		identity
+			.restore()
+			.then((session) => {
+				console.log(
+					"[AuthProvider] restore resolved:",
+					JSON.stringify(session),
+				);
+				if (cancelled) return;
+				const user = session?.user ?? null;
+				// ... остальное как было
+			})
+			.catch((err) => {
+				console.error("[AuthProvider] restore rejected:", err);
+				if (!cancelled) setCurrentUser(null);
+			});
+		// ...
+	}, [identity]);
 	useEffect(() => {
 		let cancelled = false;
 		identity
 			.restore()
-			.then((s) => {
-				if (!cancelled) setCurrentUser(s?.user ?? null);
+			.then((session) => {
+				if (cancelled) return;
+				const user = session?.user ?? null;
+				// Забаненый не считается залогиненным: чистим сессию.
+				// Иначе на следующем restore() тот же бан вернётся снова.
+				if (user?.banned) {
+					identity.logout();
+					setCurrentUser(null);
+					return;
+				}
+				setCurrentUser(user);
 			})
 			.catch(() => {
 				if (!cancelled) setCurrentUser(null);
@@ -49,6 +76,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const login = useCallback(
 		async (username: string, password: string) => {
 			const session = await identity.login(username, password);
+			// Страховка: identity.login() обычно сам бросает на banned,
+			// но если пропустит — не пускаем в UI.
+			if (session.user.banned) {
+				identity.logout();
+				throw new Error("Аккаунт заблокирован");
+			}
 			setCurrentUser(session.user);
 		},
 		[identity],

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
+import { Dialog } from "@/components/shared/Dialog";
 import type { GeoPin } from "@/lib/geo-api";
 
 interface ReportModalProps {
@@ -14,7 +15,8 @@ export function ReportModal({ pin, onSubmit, onClose }: ReportModalProps) {
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 
-	async function handleSubmit() {
+	async function handleSubmit(e: FormEvent) {
+		e.preventDefault();
 		const trimmed = reason.trim();
 		if (!trimmed) {
 			setError("Опишите причину");
@@ -32,36 +34,46 @@ export function ReportModal({ pin, onSubmit, onClose }: ReportModalProps) {
 	}
 
 	return (
-		<div className="modal-overlay" onClick={onClose}>
-			<div className="modal-content" onClick={(e) => e.stopPropagation()}>
-				<button className="modal-close" onClick={onClose} aria-label="Закрыть">
-					×
-				</button>
-				<h2>Пожаловаться</h2>
-				<p style={{ fontSize: "0.9rem", color: "#555" }}>
+		<Dialog open onClose={onClose} title="Пожаловаться">
+			<form onSubmit={handleSubmit} className="grid gap-4">
+				<p className="text-sm text-neutral-600">
 					Жалоба на пользователя <strong>{pin.displayName}</strong>
 				</p>
-				<div className="form-group">
-					<label htmlFor="report-reason">Причина</label>
+
+				<div>
+					<label htmlFor="report-reason" className="label">
+						Причина
+					</label>
 					<input
 						id="report-reason"
 						type="text"
+						className="input"
 						value={reason}
 						onChange={(e) => setReason(e.target.value)}
 						placeholder="Почему вы жалуетесь?"
-						// eslint-disable-next-line jsx-a11y/no-autofocus
 						autoFocus
 					/>
 				</div>
-				{error && <div className="error-message">{error}</div>}
-				<button
-					className="btn-primary"
-					onClick={handleSubmit}
-					disabled={loading || !reason.trim()}
-				>
-					{loading ? "Отправка..." : "Отправить жалобу"}
-				</button>
-			</div>
-		</div>
+
+				{error && (
+					<p role="alert" className="text-sm text-red-600">
+						{error}
+					</p>
+				)}
+
+				<div className="flex justify-end gap-2">
+					<button type="button" onClick={onClose} className="btn-secondary">
+						Отмена
+					</button>
+					<button
+						type="submit"
+						className="btn-primary"
+						disabled={loading || !reason.trim()}
+					>
+						{loading ? "Отправка…" : "Отправить жалобу"}
+					</button>
+				</div>
+			</form>
+		</Dialog>
 	);
 }

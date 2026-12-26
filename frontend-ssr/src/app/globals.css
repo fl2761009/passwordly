@@ -52,6 +52,10 @@
          disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
+@utility btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-700 active:bg-red-800;
+}
+
 @layer components {
   /* Семантические классы — здесь и только здесь меняем под дизайн */
   .btn-primary {
@@ -98,5 +102,11 @@
     @apply fixed bottom-0 inset-x-0 z-nav bg-white/95 backdrop-blur
            border-t border-neutral-200
            pb-[env(safe-area-inset-bottom)];
+  }
+  /* Когда в main рендерится карта — убираем padding, чтобы карта была edge-to-edge */
+  main:has([data-map-page]) {
+    padding: 0;
+    max-width: none;
+    overflow: hidden;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Dialog } from "@/components/shared/Dialog";
 import type { GeoPin } from "@/lib/geo-api";
 
 interface BlockModalProps {
@@ -26,26 +27,33 @@ export function BlockModal({ pin, onSubmit, onClose }: BlockModalProps) {
 	}
 
 	return (
-		<div className="modal-overlay" onClick={onClose}>
-			<div className="modal-content" onClick={(e) => e.stopPropagation()}>
-				<button className="modal-close" onClick={onClose} aria-label="Закрыть">
-					×
-				</button>
-				<h2>Заблокировать пользователя</h2>
-				<p style={{ fontSize: "0.9rem", color: "#555" }}>
+		<Dialog open onClose={onClose} title="Заблокировать пользователя">
+			<div className="grid gap-4">
+				<p className="text-sm text-neutral-600">
 					Вы заблокируете <strong>{pin.displayName}</strong>. Его точки исчезнут
 					из вашей карты.
 				</p>
-				{error && <div className="error-message">{error}</div>}
-				<button
-					className="btn-primary"
-					style={{ background: "#e74c3c" }}
-					onClick={handleSubmit}
-					disabled={loading}
-				>
-					{loading ? "Обработка..." : "Заблокировать"}
-				</button>
+
+				{error && (
+					<p role="alert" className="text-sm text-red-600">
+						{error}
+					</p>
+				)}
+
+				<div className="flex justify-end gap-2">
+					<button type="button" onClick={onClose} className="btn-secondary">
+						Отмена
+					</button>
+					<button
+						type="button"
+						className="btn-danger"
+						onClick={handleSubmit}
+						disabled={loading}
+					>
+						{loading ? "Обработка…" : "Заблокировать"}
+					</button>
+				</div>
 			</div>
-		</div>
+		</Dialog>
 	);
 }

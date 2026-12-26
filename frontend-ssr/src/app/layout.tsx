@@ -5,8 +5,12 @@ import { LayoutSwitcher } from "@/components/shared/LayoutSwitcher";
 import "./globals.css";
 
 export const metadata: Metadata = {
-	title: "Pocketly",
-	description: "Mini-game to kill time",
+	title: {
+		default: "Pocketly",
+		template: "%s | Pocketly",
+	},
+	description: "Explore, connect, enjoy",
+	applicationName: "Pocketly",
 };
 
 export const viewport: Viewport = {
@@ -14,6 +18,9 @@ export const viewport: Viewport = {
 	initialScale: 1,
 	viewportFit: "cover",
 	themeColor: "#ffffff",
+	// Приложение не поддерживает dark mode — явно фиксируем,
+	// чтобы браузеры не «затемняли» его сами.
+	colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

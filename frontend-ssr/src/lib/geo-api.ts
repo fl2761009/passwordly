@@ -21,6 +21,12 @@ export interface CreatePinInput {
 	statusText: string;
 }
 
+let currentHybridToken: string | null = null;
+
+export function setHybridToken(token: string | null) {
+	currentHybridToken = token;
+}
+
 export function timeRemaining(expiresAt: number): string {
 	const diff = expiresAt - Date.now();
 	if (diff <= 0) return "Истекла";

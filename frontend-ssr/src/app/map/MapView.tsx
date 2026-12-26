@@ -25,17 +25,21 @@ export function MapView({
 
 	const { L, ready } = useLeaflet();
 
-	// Колбэки в ref — чтобы эффект создания карты не пересоздавался
-	// при смене инлайн-функций в пропсах.
 	const callbacksRef = useRef({ onPinSelect, onMapClick });
 	callbacksRef.current = { onPinSelect, onMapClick };
 
-	// Создаём карту один раз
+	// Создаём карту один раз. center берём из initial-значения —
+	// последующие изменения центра обрабатывает эффект ниже через setView,
+	// без пересоздания карты (иначе сбрасываются зум, пан и открытые попапы).
+	const initialCenterRef = useRef(center);
+
 	useEffect(() => {
 		if (!ready || !L || !containerRef.current || mapRef.current) return;
 
-		const map = L.map(containerRef.current).setView(center, 13);
-
+		const map = L.map(containerRef.current).setView(
+			initialCenterRef.current,
+			13,
+		);
 		L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 			attribution: "&copy; OpenStreetMap contributors",
 			maxZoom: 19,
@@ -53,9 +57,16 @@ export function MapView({
 			mapRef.current = null;
 			markersRef.current = null;
 		};
-	}, [ready, L, center]);
+	}, [ready, L]);
 
-	// Синкаем маркеры при изменении pins
+	// Рецентровка по смене center — без пересоздания карты
+	const centerLat = center[0];
+	const centerLng = center[1];
+	useEffect(() => {
+		if (!mapRef.current) return;
+		mapRef.current.setView([centerLat, centerLng], mapRef.current.getZoom());
+	}, [centerLat, centerLng]);
+
 	useEffect(() => {
 		if (!L || !markersRef.current) return;
 		const group = markersRef.current;
@@ -69,5 +80,5 @@ export function MapView({
 		}
 	}, [pins, L]);
 
-	return <div ref={containerRef} style={{ width: "100%", height: "100%" }} />;
+	return <div ref={containerRef} className="w-full h-full" />;
 }
