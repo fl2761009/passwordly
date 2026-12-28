@@ -14,9 +14,6 @@ export interface Product {
 const PRODUCTS_URL =
 	"https://raw.githubusercontent.com/fl2761009/passwordly/main/tmp/products.json";
 
-// Для локальной разработки раскомментируйте и замените URL:
-// const PRODUCTS_URL = 'http://localhost:3000/tmp/products.json';
-
 export function useProducts() {
 	const [products, setProducts] = useState<Product[]>([]);
 	const [isLoading, setIsLoading] = useState(false);
@@ -26,12 +23,15 @@ export function useProducts() {
 		setIsLoading(true);
 		setError(null);
 		try {
+			// cache: "no-store" — для браузера; ?t= — для CDN GitHub Raw
+			// (Raw отдаётся через CDN, у него свой кеш ~5 мин).
+			// Оставляем оба: разные слои кеширования.
 			const url = `${PRODUCTS_URL}?t=${Date.now()}`;
 			const res = await fetch(url, { cache: "no-store" });
 			if (!res.ok) {
 				throw new Error(`Failed to load products: ${res.status}`);
 			}
-			const data = await res.json();
+			const data: Product[] = await res.json();
 			setProducts(data);
 		} catch (err) {
 			console.error("[useProducts] Error:", err);

@@ -14,9 +14,20 @@ export function useRulesAcceptance(): UseRulesAcceptanceResult {
 
 	useEffect(() => {
 		if (typeof window === "undefined") return;
-		if (!localStorage.getItem(RULES_KEY)) {
-			setShowRules(true);
-		}
+
+		const sync = () => {
+			setShowRules(!localStorage.getItem(RULES_KEY));
+		};
+
+		sync();
+
+		// Синхронизация между вкладками: storage-event прилетает
+		// во все вкладки, кроме той, что сделала запись.
+		const onStorage = (e: StorageEvent) => {
+			if (e.key === RULES_KEY) sync();
+		};
+		window.addEventListener("storage", onStorage);
+		return () => window.removeEventListener("storage", onStorage);
 	}, []);
 
 	const accept = useCallback(() => {

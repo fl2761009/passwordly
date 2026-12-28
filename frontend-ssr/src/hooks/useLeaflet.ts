@@ -27,14 +27,17 @@ function loadLeaflet(): Promise<unknown> {
 		script.onload = () => resolve((window as unknown as { L: unknown }).L);
 		script.onerror = () => reject(new Error("Failed to load Leaflet"));
 		document.head.appendChild(script);
+	}).catch((err) => {
+		// Сброс промиса при ошибке — иначе после разового сбоя сети
+		// все следующие маунты получают тот же rejected-промис навсегда.
+		leafletPromise = null;
+		throw err;
 	});
 
 	return leafletPromise;
 }
 
 export interface UseLeafletResult {
-	// Leaflet слишком динамичен, чтобы описывать типы без @types/leaflet.
-	// Для POC — any.
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	L: any | null;
 	ready: boolean;

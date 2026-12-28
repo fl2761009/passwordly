@@ -73,13 +73,9 @@ async function generateKeyPair(): Promise<CryptoKeyPair> {
 }
 
 async function hashPublicKey(publicKey: CryptoKey): Promise<string> {
-	try {
-		const spki = await crypto.subtle.exportKey("spki", publicKey);
-		const digest = await crypto.subtle.digest("SHA-256", spki);
-		return bufToHex(digest);
-	} catch {
-		return "";
-	}
+	const spki = await crypto.subtle.exportKey("spki", publicKey);
+	const digest = await crypto.subtle.digest("SHA-256", spki);
+	return bufToHex(digest);
 }
 
 export async function loadOrCreateIdentity(): Promise<CryptoIdentity> {
@@ -90,15 +86,10 @@ export async function loadOrCreateIdentity(): Promise<CryptoIdentity> {
 	let isFirstCreation = false;
 
 	if (db) {
-		try {
-			const ok = await idbPut(db, KEY_ID, {
-				privateKey: keyPair.privateKey,
-				publicKey: keyPair.publicKey,
-			});
-			if (!ok) hasIndexedDB = false;
-			else source = "indexeddb";
-		} catch {
-			hasIndexedDB = false;
+		const stored = await idbGet<StoredKeys>(db, KEY_ID);
+		if (stored?.privateKey && stored?.publicKey) {
+			keyPair = { privateKey: stored.privateKey, publicKey: stored.publicKey };
+			source = "indexeddb";
 		}
 	}
 
@@ -123,14 +114,16 @@ export async function loadOrCreateIdentity(): Promise<CryptoIdentity> {
 	let cryptoId = "";
 
 	if (keyPair) {
+		// Локальная привязка: TS теряет narrowing после await внутри if-блока —
+		// не знает, что keyPair не станет null между строками.
+		// const pair решает: TS гарантирует non-null на всю оставшуюся жизнь
+		// этой переменной.
+		const pair = keyPair;
 		try {
-			publicKeyJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
-			cryptoId = await hashPublicKey(keyPair.publicKey);
-			if (!cryptoId) {
-				// Экспорт не удался — падаем в HS256
-				keyPair = null;
-			}
+			publicKeyJwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+			cryptoId = await hashPublicKey(pair.publicKey);
 		} catch {
+			// Экспорт не удался — падаем в HS256 (sessionUuid как ключ)
 			keyPair = null;
 			publicKeyJwk = null;
 		}

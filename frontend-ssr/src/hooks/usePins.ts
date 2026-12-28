@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { AuthUser } from "@/lib/auth";
 import { fetchPins as fetchPinsApi, type GeoPin } from "@/lib/geo-api";
+import type { AuthUser } from "@/lib/ports/identity";
 
 const REFRESH_INTERVAL_MS = 30_000;
 

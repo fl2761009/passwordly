@@ -1,12 +1,23 @@
+export type {
+	AuthHookResult,
+	AuthOptions,
+	AuthState,
+	HybridPassport,
+} from "@pocketly/contracts";
 export { useAuth } from "./hook/useAuth";
-export { runAuthPipeline, type PipelineOptions } from "./pipeline";
 export { checkForBots } from "./layers/bot-check";
-export { computeDeviceFingerprint } from "./layers/fingerprint";
 export { loadOrCreateIdentity } from "./layers/crypto-identity";
+export { computeDeviceFingerprint } from "./layers/fingerprint";
 export {
+	decodeTicket,
 	signTicketES256,
 	signTicketHS256,
-	decodeTicket,
 	verifyTicketES256,
 } from "./layers/ticket";
-export { solvePow } from "./utils/pow";
+export {
+	createProvisionalPassport,
+	type PipelineOptions,
+	runAuthPipeline,
+	upgradePassport,
+} from "./pipeline";
+export { type PowResult, solvePowAsync } from "./utils/pow";

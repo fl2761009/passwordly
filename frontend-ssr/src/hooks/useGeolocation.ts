@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 async function getPosition(): Promise<[number, number]> {
-	// Capacitor (нативный клиент)
 	try {
 		const Capacitor = (
 			window as unknown as {
@@ -16,7 +15,7 @@ async function getPosition(): Promise<[number, number]> {
 			return [pos.coords.latitude, pos.coords.longitude];
 		}
 	} catch {
-		// проваливаемся в браузерную геолокацию
+		// fall through to browser geolocation
 	}
 
 	if (!navigator.geolocation) {
@@ -35,7 +34,7 @@ async function getPosition(): Promise<[number, number]> {
 export interface UseGeolocationResult {
 	location: [number, number] | null;
 	loading: boolean;
-	request: () => void;
+	request: () => Promise<void>;
 }
 
 export function useGeolocation(
@@ -44,13 +43,31 @@ export function useGeolocation(
 	const [location, setLocation] = useState<[number, number] | null>(null);
 	const [loading, setLoading] = useState(false);
 
-	const request = useCallback(() => {
+	// Примитивы в ref — иначе инлайн-массив [a, b] меняет ссылку каждый рендер,
+	// useCallback(…, [fallback]) пересоздаётся, useEffect снова запрашивает
+	// геолокацию. Реальный баг при fallback передаче литералом.
+	const fallbackRef = useRef<[number, number]>([fallback[0], fallback[1]]);
+	fallbackRef.current = [fallback[0], fallback[1]];
+
+	const mountedRef = useRef(true);
+	useEffect(() => {
+		mountedRef.current = true;
+		return () => {
+			mountedRef.current = false;
+		};
+	}, []);
+
+	const request = useCallback(async () => {
 		setLoading(true);
-		getPosition()
-			.then((pos) => setLocation(pos))
-			.catch(() => setLocation(fallback))
-			.finally(() => setLoading(false));
-	}, [fallback]);
+		try {
+			const pos = await getPosition();
+			if (mountedRef.current) setLocation(pos);
+		} catch {
+			if (mountedRef.current) setLocation(fallbackRef.current);
+		} finally {
+			if (mountedRef.current) setLoading(false);
+		}
+	}, []);
 
 	useEffect(() => {
 		request();

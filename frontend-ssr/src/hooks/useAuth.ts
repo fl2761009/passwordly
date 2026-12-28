@@ -1,14 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import {
-	type AuthUser,
-	login as apiLogin,
-	clearSession,
-	fetchProfile,
-	getStoredUser,
-	getToken,
-} from "@/lib/auth";
+import { useMemo } from "react";
+import { useAuthContext } from "@/components/shared/AuthProvider";
+import type { AuthUser } from "@/lib/ports/identity";
 
 export interface UseAuthResult {
 	currentUser: AuthUser | null;
@@ -20,67 +14,28 @@ export interface UseAuthResult {
 	logout: () => void;
 }
 
+/**
+ * Совместимая обёртка над useAuthContext.
+ * Оставлена для legacy-кода (карта и др.), который ожидает старый API
+ * со статусом initialized и флагом isAuthenticated.
+ *
+ * Новый код должен использовать useAuthContext напрямую.
+ */
 export function useAuth(): UseAuthResult {
-	const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-	const [isLoading, setIsLoading] = useState(false);
-	const [initialized, setInitialized] = useState(false);
+	const ctx = useAuthContext();
 
-	// При монтировании: если есть токен — проверить профиль
-	useEffect(() => {
-		let cancelled = false;
-
-		async function init() {
-			const token = getToken();
-			if (!token) {
-				if (!cancelled) setInitialized(true);
-				return;
-			}
-
-			// Оптимистично показываем сохранённого юзера
-			const stored = getStoredUser();
-			if (stored && !cancelled) setCurrentUser(stored);
-
-			try {
-				const fresh = await fetchProfile();
-				if (!cancelled) setCurrentUser(fresh);
-			} catch {
-				if (!cancelled) {
-					clearSession();
-					setCurrentUser(null);
-				}
-			} finally {
-				if (!cancelled) setInitialized(true);
-			}
-		}
-
-		init();
-		return () => {
-			cancelled = true;
-		};
-	}, []);
-
-	const login = useCallback(async (username: string, password: string) => {
-		setIsLoading(true);
-		try {
-			const { user } = await apiLogin(username, password);
-			setCurrentUser(user);
-		} finally {
-			setIsLoading(false);
-		}
-	}, []);
-
-	const logout = useCallback(() => {
-		clearSession();
-		setCurrentUser(null);
-	}, []);
-
-	return {
-		currentUser,
-		isAuthenticated: Boolean(currentUser),
-		isAdmin: currentUser?.role === "admin",
-		isLoading,
-		initialized,
-		login,
-		logout,
-	};
+	// useMemo — иначе каждый рендер новый объект, и у потребителей
+	// useEffect(..., [auth]) будет перезапускаться на каждый рендер.
+	return useMemo<UseAuthResult>(
+		() => ({
+			currentUser: ctx.currentUser,
+			isAuthenticated: Boolean(ctx.currentUser),
+			isAdmin: ctx.isAdmin,
+			isLoading: ctx.isLoading,
+			initialized: !ctx.isLoading,
+			login: ctx.login,
+			logout: ctx.logout,
+		}),
+		[ctx],
+	);
 }
